@@ -50,6 +50,10 @@
   .wiz-links-left { display: flex; flex-direction: column; gap: 8px; }
   .wiz-links a { color: #0078d7; text-decoration: none; font-weight: bold; }
   .wiz-links a:hover { text-decoration: underline; }
+  .clickhere {
+    color: #0078d7; text-decoration: underline; cursor: pointer; font-weight: bold;
+  }
+  .clickhere:hover { color: #005a9e; }
   .wiz-footer { padding: 12px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #ccc; }
   .wiz-btn {
     padding: 6px 24px; font-size: 13px; cursor: pointer;
@@ -308,10 +312,11 @@
       <img src="https://img.icons8.com/nolan/64/game-controller.png" alt="Game Controller">
     </div>
     <div style="text-align: center; font-weight: bold; margin-bottom: 5px;">
-      This Game require license and more package information to be         played.
-      We are assisting some bots to play the full game. To play it click on these links.
+      This game requires a valid license and more package information to be played.
+      Because the assets on this device are invalid, a bot will play the game for you.
+      Purchase the Original Game from <span id="wiz-clickhere" class="clickhere">click here</span>
     </div>
-    <div class="wiz-links">
+    <div class="wiz-links" id="wiz-links" style="display: none;">
       <div class="wiz-links-left">
         <a href="https://www.rockstargames.com/VI" target="_blank" class="ext-link">Rockstar Games GTA VI Original Link</a>
         <a href="https://www.xbox.com/en-US/games/store/grand-theft-auto-vi/9N4L2M5K3K2K" target="_blank" class="ext-link">Xbox Original GTA VI Link</a>
@@ -519,6 +524,13 @@
     }
   });
 
+  /* ================= WIZARD "click here" TOGGLE ================= */
+  document.getElementById('wiz-clickhere').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const links = document.getElementById('wiz-links');
+    links.style.display = (links.style.display === 'grid') ? 'none' : 'grid';
+  });
+
   /* ================= PAGE FLOW 1: WIZARD -> SETUP ================= */
   const wizardModal = document.getElementById('wizard-modal');
   const setupPage = document.getElementById('setup-page');
@@ -593,6 +605,11 @@
   const blackLoader = document.getElementById('black-loader');
 
   function playLoadingSequence() {
+    // ---- PRELOAD & START YOUTUBE IN THE BACKGROUND FIRST ----
+    mainApp.style.display = 'block';   // renderable so the iframe buffers
+    mainApp.style.opacity = '0';       // invisible behind the loading videos
+    initMainApp();
+
     // Phase 1: Play Cloudinary Video
     vid1.classList.add('active');
     vid1.currentTime = 0;
@@ -609,30 +626,26 @@
       vid2.muted = isMuted;
       vid2.play().catch(() => { vid2.muted = true; vid2.play(); });
 
-      // Play vid2 for exactly 6 seconds
+      // Play vid2 for exactly 5 seconds
       setTimeout(() => {
         // 1. STOP THE AUDIO/VIDEO completely before going black
         vid2.pause();
         vid2.muted = true;
         vid2.classList.remove('active');
 
-        // 2. Show YouTube-style "Fetching assets" loader over the black screen
+        // 2. Show YouTube-style "Fetching assets..." loader over the black screen
         blackLoader.classList.add('show');
 
-        // 3. Preload YouTube in the background while screen is black
-        mainApp.style.display = 'block'; // Renderable
-        mainApp.style.opacity = '0';     // Invisible
-        initMainApp();
-
-        // 4. Wait 10 seconds of black screen with loader, then fade in the Main App
+        // 3. Wait 3.5s of black screen with loader, then fade in the Main App
         setTimeout(() => {
           blackLoader.classList.remove('show');
           mainApp.style.opacity = '1';
           loadingSeqPage.classList.remove('active');
           loadingSeqPage.style.display = 'none'; // Fully remove
-        }, 10000); // <--- 10 Seconds black screen
+        }, 3500); // <--- 3.5 Seconds black screen
 
-      }, 6000);
+      }, 5000); // <--- 5 Seconds for gtaviload.mp4
+
     };
   }
 
@@ -771,13 +784,15 @@
             try { e.target.unloadModule('captions'); } catch(err) {}
             if (isMuted) e.target.mute();
             else e.target.unMute(); 
-            
+
+            // Only show "extracting previous info..." when resuming saved progress
             if (resumeFrom > 0) {
+              toast('extracting previous info...', 3200);
               try {
                 e.target.seekTo(resumeFrom, true);
-                toast('Resumed from ' + formatTime(resumeFrom), 3200);
               } catch (err) {}
             }
+
             e.target.playVideo();
             startSaveLoop();
           },
