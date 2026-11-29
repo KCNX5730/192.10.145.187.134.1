@@ -175,8 +175,6 @@
 
   /* ================================================================
      EMBED WIZARD (rockstargamesembed.py)
-     White main window, black sub-box, green mono text, red marquee.
-     Click-through backdrop so menu stays interactive beneath.
      ================================================================ */
   #embed-wizard {
     position: fixed;
@@ -483,7 +481,7 @@
   </div>
 </div>
 
-<!-- EMBED WIZARD (rockstargamesembed.py) -->
+<!-- EMBED WIZARD -->
 <div id="embed-wizard">
   <div class="embed-window">
     <div class="embed-titlebar">rockstargamesembed.py</div>
@@ -873,8 +871,8 @@
   const embedWizard = document.getElementById('embed-wizard');
   const marqueeText = document.getElementById('marquee-text');
   let embedWizardTimer = null;
+  const EMBED_WIZARD_MS = 2600;
 
-  // Seamless marquee: duplicate content so translateX(-50%) loops cleanly
   (function buildMarquee() {
     const chunk = 'Codes&lt;&lt;&nbsp;&nbsp;&nbsp;&nbsp;';
     let single = '';
@@ -883,11 +881,18 @@
   })();
 
   function showEmbedWizard(duration) {
-    embedWizard.classList.add('active');
     clearTimeout(embedWizardTimer);
+    embedWizard.classList.add('active');
     embedWizardTimer = setTimeout(() => {
       embedWizard.classList.remove('active');
-    }, duration || 2000);
+      embedWizardTimer = null;
+    }, duration || EMBED_WIZARD_MS);
+  }
+
+  function hideEmbedWizard() {
+    clearTimeout(embedWizardTimer);
+    embedWizardTimer = null;
+    embedWizard.classList.remove('active');
   }
 
   /* ================= Map View ================= */
@@ -905,11 +910,11 @@
   function openMenu() {
     if (menuOpen) return;
     menuOpen = true;
+    // Never let the wizard sit on top of the menu panel
+    hideEmbedWizard();
     menuEl.classList.add('active');
     ytContainer.style.filter = 'blur(10px) brightness(0.5)';
     try { if (ytReady && !ytFailed && player) player.pauseVideo(); } catch(e) {}
-    // MENU OPEN: wizard appears for 2s to hide any YouTube UI flash
-    showEmbedWizard(2000);
   }
 
   function closeMenu() {
@@ -918,6 +923,8 @@
     menuEl.classList.remove('active');
     ytContainer.style.filter = 'none';
     try { if (ytReady && !ytFailed && player) player.playVideo(); } catch(e) {}
+    // Wizard runs AFTER the menu is closed, centered over the video area only
+    showEmbedWizard(EMBED_WIZARD_MS);
   }
 
   function moveSel(step) {
@@ -929,8 +936,6 @@
     const name = MENU_ITEMS[sel];
     if (name === 'Resume') {
       closeMenu();
-      showEmbedWizard(2000);
-      try { if (ytReady && !ytFailed && player) player.playVideo(); } catch(e) {}
       return;
     }
     if (name === 'Maps') { closeMenu(); showMap(); return; }
@@ -949,7 +954,7 @@
   document.getElementById('menu-close').addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); });
   renderMenu();
 
-  /* ================= CATCH LAYER: tap = info, double tap = menu ================= */
+  /* ================= CATCH LAYER ================= */
   const catchLayer = document.getElementById('catch-layer');
   let tapStartX = 0, tapStartY = 0;
   let lastTapTime = 0;
