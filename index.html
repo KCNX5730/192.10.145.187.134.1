@@ -5,16 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
-<title>Video</title>
+<title>Grand theft auto Vi</title>
 
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link rel="preconnect" href="https://www.youtube.com">
 
 <link id="favicon" rel="icon" type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Crect%20width='24'%20height='24'%20rx='5'%20fill='%23000'/%3E%3Cg%20fill='none'%20stroke='%23fff'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpolygon%20points='11%205%206%209%202%209%202%2015%206%2015%2011%2019%2011%205'%20fill='%23fff'%20stroke='none'/%3E%3Cpath%20d='M15.5%208.5a5%205%200%200%201%200%207'/%3E%3Cpath%20d='M18.5%205.9a9%209%200%200%201%200%2012.2'/%3E%3C/g%3E%3C/svg%3E">
+      href="https://files.catbox.moe/e23tnd.jpg">
 
 <style>
-  /* ================= RESET & GLOBAL ================= */
   *, *::before, *::after { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; height: 100%; width: 100%;
@@ -30,7 +29,25 @@
   .page { position: fixed; inset: 0; display: none; overflow: hidden; }
   .page.active { display: block; }
 
-  /* ================= WIZARD ================= */
+  /* ============ LOGO BADGES (16x16 curved) ============ */
+  .logo-badges {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .badge {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    object-fit: cover;
+    display: inline-block;
+    vertical-align: middle;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+
+  /* ============ WIZARD ============ */
   #wizard-modal {
     position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
     z-index: 50; width: 480px; max-width: 95vw;
@@ -62,7 +79,14 @@
     background: #e1e1e1; border: 1px solid #adadad;
   }
   .wiz-btn:hover { background: #e5f1fb; border-color: #0078d7; }
-  .copyright { font-size: 5px; color: #666; text-align: right; margin-top: 5px; }
+  .copyright { font-size: 8px; color: #666; text-align: right; margin-top: 5px; }
+  .wiz-badges-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
   
   #wiz-sound-btn {
     background: transparent; border: none; cursor: pointer; padding: 5px;
@@ -70,7 +94,7 @@
   }
   #wiz-sound-btn svg { width: 24px; height: 24px; }
 
-  /* ================= SETUP ================= */
+  /* ============ SETUP ============ */
   #setup-page {
     background: #008080;
     display: none; align-items: center; justify-content: center;
@@ -113,7 +137,7 @@
   @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
   .connect-text { font-size: 16px; color: #333; font-weight: bold; }
 
-  /* ================= ROTATE ================= */
+  /* ============ ROTATE ============ */
   #rotate-page {
     background: #000;
     display: none; align-items: center; justify-content: center;
@@ -155,7 +179,7 @@
   }
   #rotate-skip:hover { background: rgba(255,255,255,0.1); }
 
-  /* ================= LOADING SEQUENCE ================= */
+  /* ============ LOADING SEQUENCE ============ */
   #loading-seq-page { background: #000; z-index: 40; }
   .vid-layer {
     position: absolute; inset: 0; width: 100%; height: 100%;
@@ -190,22 +214,22 @@
     font-family: "Segoe UI", Tahoma, Arial, sans-serif;
   }
 
-  /* ================= MAIN APP ================= */
+  /* ============ MAIN APP ============ */
   #main-app { 
     background: #000; 
     z-index: 10;
     opacity: 0;
+    pointer-events: none;
     transition: opacity 0.8s ease;
   }
   #main-app.active { display: block; opacity: 1; }
+  #main-app.revealed { pointer-events: auto; }
   
-  /*
-    HIDE ALL YOUTUBE TRACES:
-    - 130% zoom crops 15% off every edge → removes YouTube watermark, title bar,
-      "Watch on YouTube" button, and any hover UI corners.
-    - pointer-events: none → can never hover to trigger YouTube UI.
-    - controls: 0, modestbranding: 1, showinfo: 0, rel: 0, iv_load_policy: 3 → no chrome.
-    - background: #000 so any residual gap is invisible.
+  /* 
+    YOUTUBE TRACE ELIMINATION:
+    - 130% zoom crops 15% off every edge → removes watermark, titlebar, watch-on-yt btn
+    - pointer-events: none → can never hover to trigger YouTube UI
+    - controls: 0, modestbranding: 1, showinfo: 0, rel: 0, iv_load_policy: 3
   */
   #yt-container {
     position: absolute; inset: 0;
@@ -240,7 +264,6 @@
   #sound-btn:hover { background: rgba(0,0,0,0.85); }
   #sound-btn svg { width: 24px; height: 24px; }
 
-  /* Server info toast (single tap) */
   #server-info {
     position: fixed;
     top: 16px;
@@ -248,8 +271,8 @@
     z-index: 26;
     padding: 5px 10px;
     border-radius: 4px;
-    background: rgba(0, 0, 0, 0.25);
-    color: rgba(255, 255, 255, 0.5);
+    background: rgba(0, 0, 0, 0.22);
+    color: rgba(255, 255, 255, 0.45);
     font-size: 11px;
     font-family: "Consolas", "Courier New", monospace;
     letter-spacing: 0.5px;
@@ -260,7 +283,6 @@
   }
   #server-info.show { opacity: 1; }
 
-  /* PS5 hint (bottom-right, H6) */
   #ps5-hint {
     position: fixed;
     right: 20px;
@@ -293,12 +315,10 @@
     background: rgba(255,255,255,0.06);
   }
 
-  /* Move PS5 hint above gamepad on touch devices */
   @media (pointer: coarse) {
     #ps5-hint { bottom: 200px; }
   }
 
-  /* PC Instruction Tooltip */
   #pc-instruction {
     position: fixed; top: 20%; right: 20px; z-index: 25;
     background: rgba(0,0,0,0.8); color: #fff;
@@ -312,7 +332,7 @@
     border-radius: 50%; font-weight: bold; font-size: 8px;
   }
 
-  /* Mobile Controller */
+  /* ============ MOBILE CONTROLLER ============ */
   #gamepad {
     position: fixed; left: 0; right: 0; bottom: 16px; z-index: 10;
     display: none; justify-content: space-between; align-items: center;
@@ -338,7 +358,7 @@
   .pad-btn.pill:active, .pad-btn.pill.active { background: rgba(255,255,255,0.35); color: #fff; }
   .pad-center { display: flex; flex-direction: column; gap: 8px; align-self: center; pointer-events: auto; }
 
-  /* Menu Overlay */
+  /* ============ MENU ============ */
   #menu { position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.25); display: none; }
   #menu.active { display: block; }
   .panel { position: absolute; top: 0; left: 0; bottom: 0; width: min(84vw, 340px); padding: 36px 20px 18px; background: rgba(28,28,36,.95); display: flex; flex-direction: column; box-shadow: 2px 0 24px rgba(0,0,0,.6); }
@@ -350,8 +370,9 @@
   .hint { color: rgba(255,255,255,.6); font-size: 12px; padding: 14px 12px 0; }
   .menu-close { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #ddd; font-size: 18px; cursor: pointer; }
   .menu-close:hover { background: rgba(255,255,255,.12); color: #fff; }
+  .menu-badges { padding: 12px 12px 0; }
 
-  /* Toast */
+  /* ============ TOAST ============ */
   #toast {
     position: fixed; left: 50%; bottom: 108px; transform: translate(-50%, 12px);
     z-index: 45; padding: 10px 18px; border-radius: 999px;
@@ -385,6 +406,13 @@
         <a href="https://www.playstation.com/en-us/games/grand-theft-auto-vi/" target="_blank" class="ext-link">PS5 Original GTA Link</a>
       </div>
       <img src="https://img.icons8.com/color/48/rockstar-games.png" alt="Rockstar Games" width="40" height="40">
+    </div>
+    <div class="wiz-badges-row">
+      <div class="logo-badges">
+        <img src="https://files.catbox.moe/wvm475.png" alt="GTA VI" class="badge">
+        <img src="https://files.catbox.moe/tikwno.jpeg" alt="Rockstar" class="badge">
+        <img src="https://files.catbox.moe/fthcbg.jpg" alt="PS5" class="badge">
+      </div>
     </div>
     <div class="copyright">Under © Rockstar Games Fan made Club</div>
   </div>
@@ -515,6 +543,13 @@
       <img class="menu-logo" src="https://files.catbox.moe/dfjd81.png" alt="Menu">
       <ul id="items"></ul>
       <div class="hint">Tap or click to select</div>
+      <div class="menu-badges">
+        <div class="logo-badges">
+          <img src="https://files.catbox.moe/wvm475.png" alt="GTA VI" class="badge">
+          <img src="https://files.catbox.moe/tikwno.jpeg" alt="Rockstar" class="badge">
+          <img src="https://files.catbox.moe/fthcbg.jpg" alt="PS5" class="badge">
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -573,15 +608,15 @@
   document.getElementById('sound-btn').addEventListener('click', toggleSound);
   updateGlobalSoundUI();
 
+  // FIX: Only unmute the local <video> elements on interaction.
+  // YouTube is left muted during intro; we unmute it explicitly at the black screen.
   document.addEventListener('pointerdown', () => {
     if (!isMuted) {
       const v1 = document.getElementById('vid-phase1');
       const v2 = document.getElementById('vid-phase2');
       if (v1 && !v1.paused) v1.muted = false;
       if (v2 && !v2.paused) v2.muted = false;
-      if (ytReady && !ytFailed && player) {
-        try { player.unMute(); } catch(e){}
-      }
+      // YouTube intentionally NOT unmuted here — handled during black screen
     }
   });
 
@@ -658,11 +693,13 @@
   const blackLoader = document.getElementById('black-loader');
 
   function playLoadingSequence() {
-    // Preload + start YouTube muted in background (behind the loading videos)
+    // Preload + start YouTube muted in background (behind loading videos)
     mainApp.style.display = 'block';
     mainApp.style.opacity = '0';
+    mainApp.style.pointerEvents = 'none'; // block invisible-but-clickable elements
     initMainApp();
 
+    // Phase 1: Cloudinary intro video (muted per user setting)
     vid1.classList.add('active');
     vid1.currentTime = 0;
     vid1.muted = isMuted;
@@ -676,6 +713,12 @@
       vid2.muted = isMuted;
       vid2.play().catch(() => { vid2.muted = true; vid2.play(); });
 
+      // FIX: "extracting previous info..." now appears DURING gtaviload1.mp4
+      // Only for returning plays (resumeFrom > 0), never on first play.
+      if (resumeFrom > 0) {
+        toast('extracting previous info...', 3200);
+      }
+
       // gtaviload1.mp4 plays for exactly 5 seconds
       setTimeout(() => {
         vid2.pause();
@@ -685,36 +728,41 @@
         // Show "Fetching assets..." black loader
         blackLoader.classList.add('show');
 
-        // Pause + seek YT video to resume position (hidden under black loader)
+        // FIX: Unmute + play YouTube NOW during the black screen.
+        // Seek slightly before the resume point (3.5s) so at reveal we land on the
+        // exact saved frame. For first play (resumeFrom=0) it plays from 0.
         try {
           if (ytReady && !ytFailed && player) {
-            player.pauseVideo();
-            player.seekTo(resumeFrom || 0, true);
+            const seekTo = Math.max(0, (resumeFrom || 0) - 3.5);
+            player.seekTo(seekTo, true);
+            player.playVideo();
+            if (!isMuted) {
+              setTimeout(() => {
+                try { player.unMute(); } catch(e) {}
+              }, 120);
+            }
           }
         } catch(e) {}
 
-        // Show "extracting previous info..." ONLY on returning plays
-        if (resumeFrom > 0) {
-          toast('extracting previous info...', 3200);
-        }
-
-        // 3.5s black screen → then reveal the "game" (video starts playing)
+        // 3.5s black screen → then reveal the "game"
         setTimeout(() => {
           blackLoader.classList.remove('show');
-          
-          try {
-            if (ytReady && !ytFailed && player) {
-              if (!isMuted) player.unMute();
-              player.playVideo();
-            }
-          } catch(e) {}
-
           mainApp.style.opacity = '1';
+          mainApp.style.pointerEvents = 'auto';
+          mainApp.classList.add('revealed');
           loadingSeqPage.classList.remove('active');
           loadingSeqPage.style.display = 'none';
+
+          // Second-chance unmute after reveal (in case autoplay policy blocked earlier)
+          if (!isMuted) {
+            setTimeout(() => {
+              try { if (ytReady && !ytFailed && player) player.unMute(); } catch(e) {}
+            }, 500);
+          }
         }, 3500);
 
-      }, 5000); // gtaviload1.mp4 runs for 5s
+      }, 5000); // gtaviload1.mp4 duration
+
     };
   }
 
@@ -741,6 +789,7 @@
   const pcInstruction = document.getElementById('pc-instruction');
   const pcText = document.getElementById('pc-text');
   const serverInfo = document.getElementById('server-info');
+  const ytContainer = document.getElementById('yt-container');
 
   const MENU_ITEMS = ['Resume', 'Gallery', 'Store', 'Help', 'Options'];
   const SAVE_INTERVAL_MS = 5000;
@@ -851,26 +900,25 @@
         playerVars: {
           autoplay: 1,
           mute: 1,
-          controls: 0,          // no player controls ever
+          controls: 0,
           disablekb: 1,
-          fs: 0,                // no fullscreen button
-          modestbranding: 1,    // reduced YouTube branding
-          rel: 0,               // no related videos
-          showinfo: 0,          // no title/info (deprecated but harmless)
-          iv_load_policy: 3,    // no annotations
+          fs: 0,
+          modestbranding: 1,
+          rel: 0,
+          showinfo: 0,
+          iv_load_policy: 3,
           playsinline: 1,
           loop: 1,
           playlist: YT_ID,
           enablejsapi: 1,
-          cc_load_policy: 0,    // no captions
+          cc_load_policy: 0,
           origin: location.origin
         },
         events: {
           onReady: (e) => {
             ytReady = true;
-            // Kill captions completely
             try { e.target.unloadModule('captions'); } catch(err) {}
-            // Always start muted so autoplay works; we unmute at reveal
+            // Always start MUTED — we unmute at black-screen reveal
             e.target.mute();
             e.target.playVideo();
             startSaveLoop();
@@ -933,9 +981,9 @@
     if (menuOpen) return;
     menuOpen = true;
     menuEl.classList.add('active');
-    // Blur ONLY the video container (menu stays sharp)
-    document.getElementById('yt-container').style.filter = 'blur(10px) brightness(0.5)';
-    // Pause video so it visibly freezes (no YouTube controls appear)
+    // FIX: ONLY the video blurs. Menu panel stays sharp.
+    ytContainer.style.filter = 'blur(10px) brightness(0.5)';
+    // Pause video (controls:0 means no YouTube play button appears)
     try { if (ytReady && !ytFailed && player) player.pauseVideo(); } catch(e) {}
   }
 
@@ -943,8 +991,8 @@
     if (!menuOpen) return;
     menuOpen = false;
     menuEl.classList.remove('active');
-    document.getElementById('yt-container').style.filter = 'none';
-    // Resume video
+    ytContainer.style.filter = 'none';
+    // Resume video — no YouTube UI traces because controls:0
     try { if (ytReady && !ytFailed && player) player.playVideo(); } catch(e) {}
   }
 
@@ -967,16 +1015,21 @@
     activateSel();
   });
 
+  // Single click on backdrop closes menu (equivalent to "tap again")
   menuEl.addEventListener('click', (e) => { if (e.target === menuEl) closeMenu(); });
   document.getElementById('menu-close').addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); });
   renderMenu();
 
-  /* ================= CATCH LAYER: tap = info, hold = menu ================= */
+  /* ================= CATCH LAYER: tap = info, hold/double-tap = menu ================= */
   const catchLayer = document.getElementById('catch-layer');
 
   let holdTimer = null;
   let holdTriggered = false;
   let tapStartX = 0, tapStartY = 0;
+  let lastTapTime = 0;
+  let singleTapTimer = null;
+  const HOLD_MS = 500;
+  const DOUBLE_TAP_MS = 280;
 
   catchLayer.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -987,9 +1040,10 @@
     holdTimer = setTimeout(() => {
       holdTriggered = true;
       holdTimer = null;
+      if (singleTapTimer) { clearTimeout(singleTapTimer); singleTapTimer = null; }
       requestFullscreen();
       openMenu();
-    }, 500);
+    }, HOLD_MS);
   });
 
   catchLayer.addEventListener('pointermove', (e) => {
@@ -1000,19 +1054,29 @@
   });
 
   catchLayer.addEventListener('pointerup', () => {
-    if (holdTimer) {
-      clearTimeout(holdTimer);
-      holdTimer = null;
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    if (holdTriggered) { holdTriggered = false; return; }
+
+    const now = Date.now();
+    if (now - lastTapTime < DOUBLE_TAP_MS) {
+      // Double-tap → open menu
+      if (singleTapTimer) { clearTimeout(singleTapTimer); singleTapTimer = null; }
+      lastTapTime = 0;
+      requestFullscreen();
+      openMenu();
+    } else {
+      lastTapTime = now;
+      if (singleTapTimer) clearTimeout(singleTapTimer);
+      singleTapTimer = setTimeout(() => {
+        singleTapTimer = null;
+        showServerInfo();
+      }, DOUBLE_TAP_MS);
     }
-    if (!holdTriggered) {
-      // Short tap → server info (subtle, low-opacity)
-      showServerInfo();
-    }
-    holdTriggered = false;
   });
 
   catchLayer.addEventListener('pointercancel', () => {
     if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    if (singleTapTimer) { clearTimeout(singleTapTimer); singleTapTimer = null; }
     holdTriggered = false;
   });
 
